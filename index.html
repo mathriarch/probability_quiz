@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a friendly lab bench for an AP Statistics class
+   IDEA a graph-paper lab notebook where each page is one live probability experiment
+   PICTURE each lab's figure drawn large and live: running proportion, Venn + probability square, table, tree
+   COLOUR white paper ground, deep ink; event A coral, event B blue, overlap violet, highlighter gold
+   TYPE Lexend for headings and figures, Atkinson Hyperlegible for text
+   LAYOUT blue title band with tabs; figure wide on the left, controls and readout on the right; phones stack title, figure, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111318);--paper:light-dark(#f6f7fb,#191c24);--ink:light-dark(#151826,#eceef6);
+--mute:light-dark(#566079,#a7adc2);--line:light-dark(#d5d9e6,#2e3344);--grid:light-dark(#eceff6,#1d212b);
+--a:light-dark(#d4401f,#ff7f63);--a2:light-dark(#f8cfc4,#5b2a20);--b:light-dark(#2457c5,#7aa7ff);--b2:light-dark(#c9d8f6,#22335c);
+--ab:light-dark(#7236b3,#c19bff);--hi:light-dark(#f1ae00,#ffcf3d);--band:light-dark(#2457c5,#172650)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.tab{font-family:Lexend,system-ui,sans-serif}
+header{background:var(--band);color:#fff;padding:24px max(4vw,16px) 0}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+header p{margin:0 0 18px;max-width:62ch;color:#dfe7ff}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:none;border:0;background:transparent;color:#e7edff;font-size:15px;font-weight:500;padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+.tab:hover{background:rgba(255,255,255,.12)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+main{padding:22px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+.lab h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 4px}
+.lede{margin:0 0 16px;color:var(--mute);max-width:75ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+.stage{display:grid;gap:14px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.fig{position:relative;min-height:360px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{min-height:420px}.fig.short{min-height:300px}
+.cap{font-size:14px;color:var(--mute);margin:-6px 2px 0}
+svg text{font:13px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg text.m{fill:var(--mute)}svg text.b{font-weight:700}
+.ctrl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px;position:sticky;top:12px}
+.ctrl h3{font-size:15px;margin:0;color:var(--mute);font-weight:500}
+.readout{border-bottom:1px solid var(--line);padding-bottom:12px}
+.big{font-size:clamp(34px,4vw,46px);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fx{font-size:15px;margin-top:6px;overflow-wrap:anywhere}
+.fx b{white-space:nowrap}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px}
+.sl label{font-size:15px}.sl output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input{grid-column:1/-1}
+input[type=range]{width:100%;height:32px;accent-color:var(--b);margin:0}
+select,input[type=number],input[type=text]{font:16px "Atkinson Hyperlegible",sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 15px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--grid)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.88}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 14px "Atkinson Hyperlegible",sans-serif;min-height:40px;padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#1b1400}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.facts li{padding-left:14px;border-left:3px solid var(--line)}
+.facts li.yes{border-color:var(--hi)}
+.warn{background:color-mix(in srgb,var(--hi) 22%,var(--bg));border:1px solid var(--hi);border-radius:10px;padding:10px 12px;font-size:15px}
+.try{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.try h3{margin:0 0 4px;font-size:16px}
+.try ol{margin:0;padding-left:20px}
+.strip{display:flex;flex-wrap:wrap;gap:4px}
+.tok{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Lexend,sans-serif;background:var(--grid);color:var(--mute)}
+.tok.s{background:var(--a);color:#fff}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.kv span:nth-child(even){text-align:right;font-weight:700}
+.scroll{overflow-x:auto}
+table.tw{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:15px}
+.tw th,.tw td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+.tw thead th,.tw tbody th{text-align:left}
+.tw td.tot,.tw tfoot td,.tw th.tot{font-weight:700;background:var(--paper)}
+.tw td.num{background:color-mix(in srgb,var(--hi) 55%,var(--bg));font-weight:700}
+.tw td.den{background:color-mix(in srgb,var(--b) 14%,var(--bg))}
+.tw td.out{color:color-mix(in srgb,var(--ink) 40%,var(--bg))}
+.tw td{cursor:pointer}
+.hb{font:600 14px "Atkinson Hyperlegible",sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;min-height:38px;cursor:pointer;width:100%;text-align:left}
+.hb.ra{background:var(--a);border-color:var(--a);color:#fff}
+.hb.cb{background:var(--b);border-color:var(--b);color:#fff}
+.tw input{min-height:36px;padding:4px 6px;font-size:15px;min-width:70px}
+.tw input[type=number]{text-align:right}
+.p2{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.p2 th,.p2 td{border:1px solid var(--line);padding:5px 10px;text-align:right}
+.p2 th{text-align:left;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+footer{color:var(--mute);font-size:14px;padding:0 max(4vw,16px) 30px;max-width:1320px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.ctrl{position:static}}
+@media(max-width:600px){.fig{min-height:300px}.fig.tall{min-height:360px}.tw th,.tw td{padding:5px 5px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Probability Lab</h1>
+  <p>Four hands-on experiments for AP Statistics (TPS 8e, Sections 2B–2D). Move a slider, press a button, and watch the probabilities respond.</p>
+  <nav aria-label="Labs">
+    <button class="tab" data-t="long-run">1 · Long run</button>
+    <button class="tab" data-t="venn">2 · Venn &amp; rules</button>
+    <button class="tab" data-t="table">3 · Two-way tables</button>
+    <button class="tab" data-t="tree">4 · Trees &amp; Bayes</button>
+  </nav>
+</header>
+<main>
+
+<!-- LAB 1 -->
+<section class="lab" id="lab-long-run">
+  <h2>The long run: what a probability means</h2>
+  <p class="lede">A probability is the proportion of times an event happens in a very long series of trials. The short run is wild; the long run settles down. That’s the law of large numbers.</p>
+  <div class="wrap">
+    <div class="stage">
+      <div class="fig tall"><svg id="svL" role="img" aria-label="Running proportion of successes"></svg></div>
+      <div><h3 style="margin:0 0 6px;font-size:15px;color:var(--mute)">Last 40 trials (newest at the end)</h3><div class="strip" id="strip"></div></div>
+      <div class="try"><h3>Try this</h3><ol>
+        <li>Press <b>+10</b> several times after resetting. How far from p can the proportion be after only 10 trials?</li>
+        <li>Press <b>Run</b> and watch the right side of the graph. Then look at “Successes − expected”. Does the <i>count</i> gap shrink too?</li>
+        <li>Check the “after 3 failures in a row” box. Is a success ever “due”?</li></ol></div>
+    </div>
+    <aside class="ctrl">
+      <div class="readout"><h3>Proportion of <span id="lS">heads</span></h3><div class="big" id="lP">—</div><div class="fx" id="lFx">No trials yet.</div></div>
+      <label style="display:grid;gap:4px"><span>Scenario</span>
+        <select id="lPre"><option value="coin">Fair coin: heads</option><option value="die">Die: rolling a six</option><option value="ft">Free throws: 75% shooter</option><option value="cat">Pythagoras wakes me early (27%)</option></select></label>
+      <div class="sl"><label for="lp">P(success) = p</label><output id="lpo">0.50</output><input type="range" id="lp" min="0.01" max="0.99" step="0.01" value="0.5"></div>
+      <div class="btns"><button class="btn" data-k="1">+1</button><button class="btn" data-k="10">+10</button><button class="btn" data-k="100">+100</button><button class="btn" data-k="1000">+1000</button><button class="btn pri" id="lRun">Run</button><button class="btn" id="lReset">Reset</button></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="lLog" checked style="width:20px;height:20px"> Logarithmic x-axis (spreads out the early trials)</label>
+      <div class="kv" id="lKv"></div>
+      <div class="warn" id="lAvg"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- LAB 2 -->
+<section class="lab" id="lab-venn" hidden>
+  <h2>Venn diagrams and the probability square</h2>
+  <p class="lede">Set P(A), P(B) and their overlap. The circles and overlap are drawn to scale. In the square, the area of each block is its probability, so independence shows up as two bars of equal height.</p>
+  <div class="wrap">
+    <div class="stage">
+      <div class="duo">
+        <div class="fig"><svg id="svV" role="img" aria-label="Venn diagram of events A and B"></svg></div>
+        <div class="fig"><svg id="svS" role="img" aria-label="Probability square for A and B"></svg></div>
+      </div>
+      <p class="cap">Venn diagram: the gold hatched region is the event you picked. Probability square: columns split by A, coloured bars show B inside each column, and the dashed line marks P(B).</p>
+      <div class="scroll"><table class="p2" id="vT"></table></div>
+      <div class="try"><h3>Try this</h3><ol>
+        <li>Load <b>Quiz #8</b>. Try to drag the overlap down to 0. What stops you, and why?</li>
+        <li>Press <b>Make independent</b>, then look at the square. What do you notice about the two coloured bars?</li>
+        <li>Press <b>Make mutually exclusive</b>. Are A and B independent now?</li></ol></div>
+    </div>
+    <aside class="ctrl">
+      <div class="readout"><h3 id="vQ">P(A ∩ B)</h3><div class="big" id="vP">—</div><div class="fx" id="vFx"></div></div>
+      <div class="seg" id="vHl">
+        <button data-h="and">A ∩ B</button><button data-h="or">A ∪ B</button><button data-h="aonly">A only</button><button data-h="bonly">B only</button>
+        <button data-h="notA">Aᶜ</button><button data-h="neither">Neither</button><button data-h="AgB">A | B</button><button data-h="BgA">B | A</button></div>
+      <div class="sl"><label for="va">P(A)</label><output id="vao"></output><input type="range" id="va" min="0" max="1" step="0.01"></div>
+      <div class="sl"><label for="vb">P(B)</label><output id="vbo"></output><input type="range" id="vb" min="0" max="1" step="0.01"></div>
+      <div class="sl"><label for="vab">P(A ∩ B), the overlap</label><output id="vabo"></output><input type="range" id="vab" min="0" max="1" step="0.0001"></div>
+      <div class="cap" id="vRange" style="margin:0"></div>
+      <div class="btns"><button class="btn" id="vInd">Make independent</button><button class="btn" id="vMe">Make mutually exclusive</button></div>
+      <label style="display:grid;gap:4px"><span>Load a quiz setting</span>
+        <select id="vPre"><option value="">Choose…</option><option value="q7">Quiz #7: P(A)=0.5, P(B)=0.6, independent</option><option value="q8">Quiz #8: P(A)=0.5, P(B)=0.6, mutually exclusive?</option><option value="q9">Quiz #9: 0.3 and 0.2, independent</option><option value="q10">Quiz #10: 0.3 and 0.2, mutually exclusive</option><option value="q4">Quiz #4: Liam late (A) and sandwich (B)</option></select></label>
+      <ul class="facts" id="vF"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- LAB 3 -->
+<section class="lab" id="lab-table" hidden>
+  <h2>Two-way tables: who’s in the denominator?</h2>
+  <p class="lede">Click row names to build event A, column names for event B (click several to make an “or”). Click any cell to pick that row and column at once. Gold cells are counted on top; the blue-tinted region is what you divide by.</p>
+  <div class="wrap">
+    <div class="stage">
+      <div class="scroll" id="tWrap"></div>
+      <div class="try"><h3>Try this</h3><ol>
+        <li>Find quiz #1b and #1e. In each, which number is the denominator?</li>
+        <li>Pick Doctor (row) and Male (column). Compare P(A), P(A | B) and P(A | Bᶜ) in the independence check.</li>
+        <li>Turn on <b>Edit</b> and change the counts so that Doctor and Male <i>are</i> independent.</li></ol></div>
+    </div>
+    <aside class="ctrl">
+      <div class="readout"><h3 id="tQ">P(A | B)</h3><div class="big" id="tP">—</div><div class="fx" id="tFx"></div></div>
+      <div class="seg" id="tQs"><button data-q="pA">P(A)</button><button data-q="pB">P(B)</button><button data-q="and">P(A and B)</button><button data-q="or">P(A or B)</button><button data-q="AgB">P(A | B)</button><button data-q="BgA">P(B | A)</button></div>
+      <label style="display:grid;gap:4px"><span>Data set</span>
+        <select id="tPre"><option value="degrees">Earned degrees, 2000 (the quiz)</option><option value="snow">Yellowstone snowmobiles (TPS Section 2C)</option><option value="custom">Make your own (sample numbers)</option></select></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="tEdit" style="width:20px;height:20px"> Edit counts and labels</label>
+      <div class="btns" id="tEditBtns" hidden><button class="btn" id="tAR">+ row</button><button class="btn" id="tDR">− row</button><button class="btn" id="tAC">+ column</button><button class="btn" id="tDC">− column</button></div>
+      <ul class="facts" id="tF"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- LAB 4 -->
+<section class="lab" id="lab-tree" hidden>
+  <h2>Tree diagrams and turning a conditional around</h2>
+  <p class="lede">Most real questions give you P(evidence | truth) but you want P(truth | evidence). Follow every branch that matches what you observed, then ask what fraction of those came from the truth you care about.</p>
+  <div class="wrap">
+    <div class="stage">
+      <div class="fig tall"><svg id="svT" role="img" aria-label="Tree diagram"></svg></div>
+      <div><h3 style="margin:0 0 6px;font-size:16px">The same thing as 1000 <span id="bUnit">days</span></h3>
+        <div class="fig short"><svg id="svI" role="img" aria-label="Icon array of 1000 cases"></svg></div>
+        <div class="legend" id="bLeg" style="margin-top:8px"></div>
+        <p id="bNat" style="margin:8px 0 0"></p></div>
+      <div class="try"><h3>Try this</h3><ol>
+        <li>Load the barometer (quiz #11). Which leaves are highlighted, and why do we add them?</li>
+        <li>Switch to the medical screening. The test is 90% accurate on sick people, so why is P(sick | positive) so low?</li>
+        <li>In the medical screening, slide the base rate up. When does a positive result become convincing?</li></ol></div>
+    </div>
+    <aside class="ctrl">
+      <div class="readout"><h3 id="bQ">P(A | +)</h3><div class="big" id="bP">—</div><div class="fx" id="bFx"></div></div>
+      <label style="display:grid;gap:4px"><span>Scenario</span>
+        <select id="bPre"><option value="baro">Barometer on the Oregon coast (quiz #11)</option><option value="med">Medical screening test (illustrative)</option><option value="spam">Spam filter (illustrative)</option><option value="dog">Airport sniffer dog (illustrative)</option></select></label>
+      <div class="seg" id="bObs"><button data-o="pos"></button><button data-o="neg"></button></div>
+      <div class="sl"><label for="bp" id="bpl">P(A)</label><output id="bpo"></output><input type="range" id="bp" min="0.001" max="0.999" step="0.001"></div>
+      <div class="sl"><label for="bs" id="bsl">P(+ | A)</label><output id="bso"></output><input type="range" id="bs" min="0" max="1" step="0.01"></div>
+      <div class="sl"><label for="bf" id="bfl">P(+ | Aᶜ)</label><output id="bfo"></output><input type="range" id="bf" min="0" max="1" step="0.01"></div>
+      <div class="warn" id="bW"></div>
+    </aside>
+  </div>
+</section>
+
+</main>
+<footer>Probability Lab · written for AP Statistics alongside <i>The Practice of Statistics for the AP Course</i>, 8th ed. Quiz data are from the Chapter 5 probability quiz. Scenarios marked “illustrative” use realistic made-up numbers. Simulations use your browser’s random number generator, so your results will differ a little from a classmate’s. That’s the point.</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fx=(x,d=4)=>Number.isFinite(x)?x.toFixed(d):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=(x,y,t,a='')=>`<text x="${x}" y="${y}" ${a}>${esc(t)}</text>`;
+const draws={};
+const ids=['long-run','venn','table','tree'];
+function show(id){
+  if(!ids.includes(id))id='long-run';
+  $$('.lab').forEach(s=>s.hidden=s.id!=='lab-'+id);
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  draws[id]&&draws[id]();
+}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){} show(b.dataset.t)}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function axisY(W,H,ml,mt,ih,iw){let o='';for(const v of [0,.25,.5,.75,1]){const y=mt+(1-v)*ih;o+=`<line x1="${ml}" x2="${ml+iw}" y1="${y}" y2="${y}" stroke="var(--line)"/>`+T(ml-8,y+4,v.toFixed(2),'text-anchor="end" class="m"')}return o}
+function seg(box,attr,cur){$$('button',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===cur))}
+
+/* ---------- LAB 1: long run ---------- */
+const LP={coin:[.5,'heads','H'],die:[1/6,'sixes','6'],ft:[.75,'made free throws','M'],cat:[.27,'early wake-ups','W']};
+const L={p:.5,word:'heads',ch:'H',n:0,h:0,cum:[0],last:[],streak:0,after:0,afterS:0,run:false};
+function lReset(){Object.assign(L,{n:0,h:0,cum:[0],last:[],streak:0,after:0,afterS:0});lRender()}
+function flip(k){
+  for(let i=0;i<k;i++){
+    if(L.n>=200000){L.run=false;$('#lRun').textContent='Run';break}
+    const x=Math.random()<L.p;
+    if(L.streak>=3){L.after++;if(x)L.afterS++}
+    L.streak=x?0:L.streak+1;L.n++;if(x)L.h++;L.cum.push(L.h);L.last.push(x);
+  }
+  if(L.last.length>40)L.last=L.last.slice(-40);
+  lRender();
+}
+function lRender(){
+  $('#lS').textContent=L.word;$('#lpo').textContent=L.p.toFixed(3).replace(/0$/,'');
+  const pr=L.n?L.h/L.n:NaN;
+  $('#lP').textContent=L.n?fx(pr):'—';
+  $('#lFx').innerHTML=L.n?`${L.h} ${esc(L.word)} in ${L.n.toLocaleString()} trials: <b>${L.h} ÷ ${L.n} = ${fx(pr)}</b>`:'No trials yet. Press +10 or Run.';
+  $('#lKv').innerHTML=[['Trials',L.n.toLocaleString()],['Expected proportion p',fx(L.p)],['Proportion − p',L.n?(pr-L.p>=0?'+':'')+fx(pr-L.p):'—'],['Successes − expected (n·p)',L.n?(L.h-L.n*L.p>=0?'+':'')+(L.h-L.n*L.p).toFixed(1):'—']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+  $('#strip').innerHTML=L.last.map(x=>`<span class="tok ${x?'s':''}">${x?esc(L.ch):''}</span>`).join('')||'<span class="cap">Nothing yet.</span>';
+  $('#lAvg').innerHTML=L.after?`<b>Law of averages check.</b> Right after 3 or more failures in a row, the next trial was a success <b>${L.afterS} of ${L.after}</b> times = <b>${fx(L.afterS/L.after,3)}</b>. Compare with p = ${fx(L.p,3)}. The coin has no memory.`:'<b>Law of averages check.</b> Once you have some runs of 3+ failures, this box shows how often the <i>next</i> trial was a success.';
+  drawL();
+}
+function drawL(){
+  const s=$('#svL'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const ml=48,mr=18,mt=18,mb=40,iw=W-ml-mr,ih=H-mt-mb,lg=$('#lLog').checked,N=Math.max(L.n,10);
+  const X=n=>lg?ml+Math.log10(n)/Math.log10(N)*iw:ml+(n-1)/(N-1)*iw, Y=v=>mt+(1-v)*ih;
+  let o=axisY(W,H,ml,mt,ih,iw);
+  let ticks=[];
+  if(lg){for(let t=1;t<=N;t*=10)ticks.push(t)}else{const r=N/5,m=10**Math.floor(Math.log10(r)),st=[1,2,5,10].map(k=>k*m).find(k=>k>=r);ticks.push(1);for(let t=st;t<=N;t+=st)ticks.push(t)}
+  ticks.forEach((t,i)=>{if(W<520&&ticks.length>5&&i%2)return;o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt+ih}" y2="${mt+ih+5}" stroke="var(--mute)"/>`+T(X(t),mt+ih+19,t.toLocaleString(),'text-anchor="middle" class="m"')});
+  o+=T(ml+iw/2,H-4,'number of trials'+(lg?' (log scale)':''),'text-anchor="middle" class="m"');
+  o+=`<line x1="${ml}" x2="${ml+iw}" y1="${Y(L.p)}" y2="${Y(L.p)}" stroke="var(--a)" stroke-width="2" stroke-dasharray="7 5"/>`;
+  if(L.n){
+    let pts=[];
+    if(lg){const S=new Set();for(let i=1;i<=Math.min(L.n,120);i++)S.add(i);for(let j=0;j<=700;j++)S.add(Math.round(L.n**(j/700)));pts=[...S].filter(i=>i>=1&&i<=L.n).sort((a,b)=>a-b)}
+    else{const st=Math.max(1,Math.floor(L.n/900));for(let i=1;i<=L.n;i+=st)pts.push(i);if(pts[pts.length-1]!==L.n)pts.push(L.n)}
+    const d=pts.map((n,i)=>(i?'L':'M')+X(n).toFixed(1)+' '+Y(L.cum[n]/n).toFixed(1)).join('');
+    o+=`<path d="${d}" fill="none" stroke="var(--b)" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const lx=X(L.n),ly=Y(L.h/L.n);
+    o+=`<circle cx="${lx}" cy="${ly}" r="5" fill="var(--b)"/>`;
+  }else o+=T(ml+iw/2,mt+ih/2-20,'Press +10 or Run to start','text-anchor="middle" class="b"');
+  const py=Y(L.p),lab=`p = ${fx(L.p,3)}`;
+  o+=T(ml+iw-4,py+(L.p>.85?18:-8),lab,'text-anchor="end" class="b" style="fill:var(--a)"');
+  s.innerHTML=o;
+}
+draws['long-run']=drawL;
+const roL=new ResizeObserver(drawL);roL.observe($('#svL'));
+$('#lp').addEventListener('input',e=>{L.p=+e.target.value;lReset()});
+$('#lPre').addEventListener('change',e=>{const[p,w,c]=LP[e.target.value];Object.assign(L,{p,word:w,ch:c});$('#lp').value=p;lReset()});
+$$('[data-k]').forEach(b=>b.addEventListener('click',()=>flip(+b.dataset.k)));
+$('#lReset').addEventListener('click',()=>{L.run=false;$('#lRun').textContent='Run';lReset()});
+$('#lLog').addEventListener('change',drawL);
+function tick(){if(!L.run)return;flip(Math.max(1,Math.floor(L.n/45)));requestAnimationFrame(tick)}
+$('#lRun').addEventListener('click',()=>{L.run=!L.run;$('#lRun').textContent=L.run?'Stop':'Run';if(L.run)requestAnimationFrame(tick)});
+
+/* ---------- LAB 2: Venn ---------- */
+const V={a:.5,b:.6,ab:.3,hl:'and'};
+const r4=x=>Math.round(x*10000)/10000;
+function vClamp(){
+  const lo=r4(Math.max(0,V.a+V.b-1)),hi=r4(Math.min(V.a,V.b)),s=$('#vab');
+  V.ab=r4(Math.min(hi,Math.max(lo,V.ab)));s.min=lo;s.max=hi;s.value=V.ab;
+  $('#vRange').textContent=`With these values the overlap must be between ${fx(lo,2)} and ${fx(hi,2)}.`+(lo>0?` It can’t be 0 because P(A) + P(B) = ${fx(V.a+V.b,2)} is more than 1.`:'');
+}
+function lens(r1,r2,d){if(d>=r1+r2)return 0;if(d<=Math.abs(r1-r2))return Math.PI*Math.min(r1,r2)**2;
+  const a1=Math.acos((d*d+r1*r1-r2*r2)/(2*d*r1)),a2=Math.acos((d*d+r2*r2-r1*r1)/(2*d*r2));
+  return r1*r1*a1+r2*r2*a2-0.5*Math.sqrt(Math.max(0,(-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2)))}
+function vVals(){const{a,b,ab}=V;return{and:ab,or:a+b-ab,aonly:a-ab,bonly:b-ab,notA:1-a,neither:1-a-b+ab,AgB:b?ab/b:NaN,BgA:a?ab/a:NaN}}
+const VQ={and:'P(A ∩ B)',or:'P(A ∪ B)',aonly:'P(A only) = P(A ∩ Bᶜ)',bonly:'P(B only) = P(Aᶜ ∩ B)',notA:'P(Aᶜ)',neither:'P(neither) = P(Aᶜ ∩ Bᶜ)',AgB:'P(A | B)',BgA:'P(B | A)'};
+function vRender(){
+  const{a,b,ab}=V,v=vVals(),f2=x=>fx(x,4).replace(/0+$/,'').replace(/\.$/,'.0');
+  $('#vao').textContent=fx(a,2);$('#vbo').textContent=fx(b,2);$('#vabo').textContent=fx(ab,4);
+  $('#va').value=a;$('#vb').value=b;seg($('#vHl'),'h',V.hl);
+  $('#vQ').textContent=VQ[V.hl];$('#vP').textContent=fx(v[V.hl]);
+  const F={and:`Read straight off the overlap: <b>${fx(ab)}</b>`,or:`General addition rule: ${f2(a)} + ${f2(b)} − ${f2(ab)} = <b>${fx(v.or)}</b>`,aonly:`P(A) − P(A ∩ B) = ${f2(a)} − ${f2(ab)} = <b>${fx(v.aonly)}</b>`,bonly:`P(B) − P(A ∩ B) = ${f2(b)} − ${f2(ab)} = <b>${fx(v.bonly)}</b>`,notA:`Complement rule: 1 − ${f2(a)} = <b>${fx(v.notA)}</b>`,neither:`1 − P(A ∪ B) = 1 − ${fx(v.or)} = <b>${fx(v.neither)}</b>`,AgB:b?`P(A ∩ B) ÷ P(B) = ${f2(ab)} ÷ ${f2(b)} = <b>${fx(v.AgB)}</b>. B is the new sample space.`:'Undefined: P(B) = 0.',BgA:a?`P(A ∩ B) ÷ P(A) = ${f2(ab)} ÷ ${f2(a)} = <b>${fx(v.BgA)}</b>. A is the new sample space.`:'Undefined: P(A) = 0.'};
+  $('#vFx').innerHTML=F[V.hl];
+  const me=ab<1e-9,ind=Math.abs(ab-a*b)<5e-5;
+  const li=[];
+  li.push(`<li class="${me?'yes':''}"><b>${me?'Mutually exclusive.':'Not mutually exclusive.'}</b> ${me?'The events can’t happen together: P(A ∩ B) = 0.':`They overlap: P(A ∩ B) = ${fx(ab)} > 0.`}</li>`);
+  li.push(`<li class="${ind?'yes':''}"><b>${ind?'Independent.':'Not independent.'}</b> P(A) × P(B) = ${fx(a*b)} ${ind?'equals':'≠'} P(A ∩ B) = ${fx(ab)}.${b?` Also P(A | B) = ${fx(v.AgB)} ${ind?'=':'≠'} P(A) = ${fx(a)}.`:''}</li>`);
+  if(me&&a>0&&b>0)li.push('<li><b>Remember:</b> mutually exclusive events with positive probabilities are never independent. If A happens, B can’t, and that is information.</li>');
+  if(ind&&!me)li.push('<li><b>Remember:</b> independent events must overlap (when both have positive probability). Independent ≠ mutually exclusive.</li>');
+  $('#vF').innerHTML=li.join('');
+  $('#vT').innerHTML=`<thead><tr><th></th><th>B</th><th>Bᶜ</th><th>Total</th></tr></thead><tbody><tr><th>A</th><td>${fx(ab)}</td><td>${fx(v.aonly)}</td><td><b>${fx(a)}</b></td></tr><tr><th>Aᶜ</th><td>${fx(v.bonly)}</td><td>${fx(v.neither)}</td><td><b>${fx(1-a)}</b></td></tr><tr><th>Total</th><td><b>${fx(b)}</b></td><td><b>${fx(1-b)}</b></td><td><b>1.0000</b></td></tr></tbody><caption style="caption-side:top;text-align:left;font-size:14px;color:var(--mute);padding-bottom:4px">The same probabilities as a two-way table</caption>`;
+  drawV();drawS();
+}
+function drawV(){
+  const s=$('#svV'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const{a,b,ab}=V,pad=12,R=Math.min(.44*(H-2*pad-24),(W-2*pad-30)/2.95),r1=R*Math.sqrt(a),r2=R*Math.sqrt(b);
+  let d;
+  if(ab<=1e-9)d=r1+r2+12;else if(ab>=Math.min(a,b)-1e-9)d=Math.abs(r1-r2)*0.999;
+  else{let lo=Math.abs(r1-r2),hi=r1+r2;const t=ab*Math.PI*R*R;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(lens(r1,r2,m)>t)lo=m;else hi=m}d=(lo+hi)/2}
+  const mn=Math.min(-r1,d-r2),mx=Math.max(r1,d+r2),c1=W/2-(mn+mx)/2,c2=c1+d,cy=H/2+8;
+  const A=`<circle cx="${c1}" cy="${cy}" r="${r1}"`,B=`<circle cx="${c2}" cy="${cy}" r="${r2}"`,box=`x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"`;
+  let o=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--hi)" fill-opacity=".35"/><rect width="4" height="8" fill="var(--hi)"/></pattern>
+  <clipPath id="cA">${A}/></clipPath><mask id="mNA"><rect width="${W}" height="${H}" fill="#fff"/>${A} fill="#000"/></mask><mask id="mNB"><rect width="${W}" height="${H}" fill="#fff"/>${B} fill="#000"/></mask><mask id="mNAB"><rect width="${W}" height="${H}" fill="#fff"/>${A} fill="#000"/>${B} fill="#000"/></mask></defs>`;
+  o+=`<rect ${box} rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>`;
+  o+=`${A} fill="var(--a)" fill-opacity=".2"/>${B} fill="var(--b)" fill-opacity=".2"/>`;
+  const h=V.hl,hs='fill="url(#hatch)"';
+  if(h==='and'||h==='AgB'||h==='BgA')o+=`${B} clip-path="url(#cA)" ${hs}/>`;
+  if(h==='or')o+=`${A} ${hs}/>${B} ${hs}/>`;
+  if(h==='aonly')o+=`${A} mask="url(#mNB)" ${hs}/>`;
+  if(h==='bonly')o+=`${B} mask="url(#mNA)" ${hs}/>`;
+  if(h==='notA')o+=`<rect ${box} rx="10" mask="url(#mNA)" ${hs}/>`;
+  if(h==='neither')o+=`<rect ${box} rx="10" mask="url(#mNAB)" ${hs}/>`;
+  if(h==='AgB')o+=`<rect ${box} rx="10" mask="url(#mNB)" fill="var(--ink)" fill-opacity=".45"/>`;
+  if(h==='BgA')o+=`<rect ${box} rx="10" mask="url(#mNA)" fill="var(--ink)" fill-opacity=".45"/>`;
+  o+=`${A} fill="none" stroke="var(--a)" stroke-width="2.5"/>${B} fill="none" stroke="var(--b)" stroke-width="2.5"/>`;
+  o+=T(pad+10,pad+20,'S (everything)','class="m"');
+  if(r1>0)o+=T(c1-r1*.72-4,cy-r1*.72-4,'A','text-anchor="end" class="b" style="fill:var(--a);font-size:16px"');
+  if(r2>0)o+=T(c2+r2*.72+4,cy-r2*.72-4,'B','class="b" style="fill:var(--b);font-size:16px"');
+  const v=vVals(),lb=(x,y,t)=>T(x,y,t,'text-anchor="middle" class="b"');
+  const inner=Math.max(c1-r1,c2-r2),innerR=Math.min(c1+r1,c2+r2);
+  if(ab>1e-9&&innerR-inner>26)o+=lb((inner+innerR)/2,cy+5,fx(ab,2));
+  if(v.aonly>1e-9&&(Math.min(c2-r2,c1+r1)-(c1-r1))>34)o+=lb((c1-r1+Math.min(c2-r2,c1+r1))/2,cy+5,fx(v.aonly,2));
+  if(v.bonly>1e-9&&(c2+r2-Math.max(c1+r1,c2-r2))>34)o+=lb((Math.max(c1+r1,c2-r2)+c2+r2)/2,cy+5,fx(v.bonly,2));
+  o+=T(W-pad-10,H-pad-10,'neither '+fx(v.neither,2),'text-anchor="end" class="m"');
+  if(h==='AgB'||h==='BgA')o+=T(W-pad-10,pad+20,(h==='AgB'?'B':'A')+' is the new sample space','text-anchor="end" class="b"');
+  s.innerHTML=o;
+}
+function drawS(){
+  const s=$('#svS'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const{a,b,ab}=V,ml=26,mr=Math.min(100,W*.26),mt=34,mb=46,Z=Math.min(W-ml-mr,H-mt-mb),x0=ml+(W-ml-mr-Z)/2,y0=mt;
+  const pBA=a?ab/a:0,pBAc=a<1?(b-ab)/(1-a):0,wA=a*Z;
+  let o=`<rect x="${x0}" y="${y0}" width="${Z}" height="${Z}" fill="var(--grid)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  if(a>0)o+=`<rect x="${x0}" y="${y0}" width="${wA}" height="${Z}" fill="var(--a2)"/><rect x="${x0}" y="${y0+Z*(1-pBA)}" width="${wA}" height="${Z*pBA}" fill="var(--ab)"/>`;
+  if(a<1)o+=`<rect x="${x0+wA}" y="${y0+Z*(1-pBAc)}" width="${Z-wA}" height="${Z*pBAc}" fill="var(--b)"/>`;
+  o+=`<line x1="${x0+wA}" x2="${x0+wA}" y1="${y0}" y2="${y0+Z}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const yb=y0+Z*(1-b);
+  o+=`<line x1="${x0-6}" x2="${x0+Z+6}" y1="${yb}" y2="${yb}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  o+=T(x0+Z+10,yb+4,'P(B) = '+fx(b,2),'class="b"');
+  if(wA>34)o+=T(x0+wA/2,y0+Z+20,'A','text-anchor="middle" class="b" style="fill:var(--a)"');
+  if(Z-wA>34)o+=T(x0+wA+(Z-wA)/2,y0+Z+20,'Aᶜ','text-anchor="middle" class="b"');
+  o+=T(x0+Z/2,y0+Z+38,`width = P(A) = ${fx(a,2)}`,'text-anchor="middle" class="m"');
+  if(wA>58&&pBA>.08)o+=T(x0+wA/2,y0+Z-Z*pBA/2+4,fx(pBA,2),'text-anchor="middle" class="b"');
+  if(Z-wA>58&&pBAc>.08)o+=T(x0+wA+(Z-wA)/2,y0+Z-Z*pBAc/2+4,fx(pBAc,2),'text-anchor="middle" class="b"');
+  o+=T(x0,20,'Bar heights: P(B | A) and P(B | Aᶜ)','class="m"');
+  s.innerHTML=o;
+}
+draws.venn=()=>{drawV();drawS()};
+const roV=new ResizeObserver(()=>{drawV();drawS()});roV.observe($('#svV'));roV.observe($('#svS'));
+$('#va').addEventListener('input',e=>{V.a=+e.target.value;vClamp();vRender()});
+$('#vb').addEventListener('input',e=>{V.b=+e.target.value;vClamp();vRender()});
+$('#vab').addEventListener('input',e=>{V.ab=+e.target.value;vRender()});
+$('#vHl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.hl=b.dataset.h;vRender()}});
+$('#vInd').addEventListener('click',()=>{V.ab=r4(V.a*V.b);vClamp();vRender()});
+$('#vMe').addEventListener('click',()=>{V.ab=0;vClamp();vRender()});
+const VP={q7:[.5,.6,.3,'AgB'],q8:[.5,.6,0,'and'],q9:[.3,.2,.06,'and'],q10:[.3,.2,0,'and'],q4:[.65,.35,.25,'or']};
+$('#vPre').addEventListener('change',e=>{const p=VP[e.target.value];if(!p)return;[V.a,V.b,V.ab,V.hl]=p;vClamp();vRender()});
+
+/* ---------- LAB 3: two-way table ---------- */
+const TP={
+  degrees:{rows:['Associate','Bachelor','Master','Doctor'],cols:['Male','Female'],cells:[[208,323],[502,659],[187,227],[27,19]],note:'Earned degrees in 2000, in thousands (from the quiz).',R:[1],C:[1],q:'AgB'},
+  snow:{rows:['Never used','Renter','Owner'],cols:['Not in a club','Club member'],cells:[[445,212],[497,77],[279,16]],note:'1526 winter visitors to Yellowstone: snowmobile use by environmental club membership (TPS Section 2C).',R:[0],C:[1],q:'AgB'},
+  custom:{rows:['Studied','Didn’t study'],cols:['Passed','Didn’t pass'],cells:[[34,6],[18,22]],note:'Sample numbers. Turn on Edit and type in your own class’s data.',R:[0],C:[0],q:'BgA'}};
+let D2;
+function tLoad(k){const p=TP[k];D2={rows:[...p.rows],cols:[...p.cols],cells:p.cells.map(r=>[...r]),note:p.note,R:new Set(p.R),C:new Set(p.C),q:p.q,edit:$('#tEdit').checked};tTable();tRender()}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function tCounts(){
+  const{cells,R,C}=D2,N=sum(cells.map(sum));let nA=0,nB=0,nAB=0;
+  cells.forEach((r,i)=>r.forEach((v,j)=>{if(R.has(i))nA+=v;if(C.has(j))nB+=v;if(R.has(i)&&C.has(j))nAB+=v}));
+  return{N,nA,nB,nAB,nOr:nA+nB-nAB};
+}
+function tClass(i,j){
+  const{R,C,q}=D2,a=R.has(i),b=C.has(j);
+  const num={pA:a,pB:b,and:a&&b,or:a||b,AgB:a&&b,BgA:a&&b}[q];
+  const den=q==='AgB'?b:q==='BgA'?a:true;
+  return num?'num':den?(q==='AgB'||q==='BgA'?'den':''):(q==='AgB'||q==='BgA'?'out':'');
+}
+function tTable(){
+  const{rows,cols,cells,edit}=D2;
+  const rt=cells.map(sum),ct=cols.map((_,j)=>sum(cells.map(r=>r[j]))),N=sum(rt);
+  let h=`<table class="tw"><caption style="caption-side:top;text-align:left;font-size:14px;color:var(--mute);padding-bottom:6px">${esc(D2.note)}</caption><thead><tr><th></th>`;
+  h+=cols.map((c,j)=>`<th>${edit?`<input type="text" data-cl="${j}" value="${esc(c)}" aria-label="Column ${j+1} name">`:`<button class="hb ${D2.C.has(j)?'cb':''}" data-c="${j}">${esc(c)}</button>`}</th>`).join('')+'<th class="tot">Total</th></tr></thead><tbody>';
+  h+=rows.map((r,i)=>`<tr><th>${edit?`<input type="text" data-rl="${i}" value="${esc(r)}" aria-label="Row ${i+1} name">`:`<button class="hb ${D2.R.has(i)?'ra':''}" data-r="${i}">${esc(r)}</button>`}</th>`+cells[i].map((v,j)=>`<td data-i="${i}" data-j="${j}" class="${edit?'':tClass(i,j)}">${edit?`<input type="number" min="0" step="1" data-ci="${i}" data-cj="${j}" value="${v}" aria-label="${esc(r)}, ${esc(cols[j])}">`:v.toLocaleString()}</td>`).join('')+`<td class="tot" id="rt${i}">${rt[i].toLocaleString()}</td></tr>`).join('');
+  h+=`</tbody><tfoot><tr><th>Total</th>${ct.map((v,j)=>`<td id="ct${j}">${v.toLocaleString()}</td>`).join('')}<td id="tN">${N.toLocaleString()}</td></tr></tfoot></table>`;
+  $('#tWrap').innerHTML=h;
+}
+function tTotals(){const{cells,cols}=D2;cells.forEach((r,i)=>$('#rt'+i).textContent=sum(r).toLocaleString());cols.forEach((_,j)=>$('#ct'+j).textContent=sum(cells.map(r=>r[j])).toLocaleString());$('#tN').textContent=sum(cells.map(sum)).toLocaleString()}
+function tRender(){
+  const{rows,cols,R,C,q}=D2,{N,nA,nB,nAB,nOr}=tCounts();
+  const An=[...R].sort().map(i=>rows[i]).join(' or ')||'(no row picked)',Bn=[...C].sort().map(j=>cols[j]).join(' or ')||'(no column picked)';
+  seg($('#tQs'),'q',q);
+  const Q={pA:[nA,N,`P(A) = P(${An})`,`${nA} of all ${N} are ${An}.`],pB:[nB,N,`P(B) = P(${Bn})`,`${nB} of all ${N} are ${Bn}.`],
+    and:[nAB,N,`P(A and B)`,`${nAB} of all ${N} are both ${An} and ${Bn}.`],
+    or:[nOr,N,`P(A or B)`,`(${nA} + ${nB} − ${nAB}) ÷ ${N}: add the row(s) and column(s), then subtract the overlap you counted twice.`],
+    AgB:[nAB,nB,`P(A | B) = P(${An} | ${Bn})`,`Only look at the ${nB} who are ${Bn}. Of those, ${nAB} are ${An}.`],
+    BgA:[nAB,nA,`P(B | A) = P(${Bn} | ${An})`,`Only look at the ${nA} who are ${An}. Of those, ${nAB} are ${Bn}.`]}[q];
+  const [nu,de,title,words]=Q;
+  $('#tQ').textContent=title;$('#tP').textContent=de?fx(nu/de):'—';
+  $('#tFx').innerHTML=de?`<b>${q==='or'?`${nOr}`:nu} ÷ ${de} = ${fx(nu/de)}</b><br>${esc(words)}`:'Pick at least one row and one column (and keep the denominator above 0).';
+  const pA=nA/N,pAB=nB?nAB/nB:NaN,pABc=N-nB?(nA-nAB)/(N-nB):NaN,ind=nAB*N===nA*nB,close=!ind&&Math.abs(pAB-pA)<.01*Math.max(pA,.001)*2;
+  $('#tF').innerHTML=(nA&&nB)?[
+    `<li class="${nAB?'':'yes'}"><b>${nAB?'Not mutually exclusive':'Mutually exclusive'}</b>: ${nAB?`${nAB.toLocaleString()} are in both A and B.`:'no one is in both A and B.'}</li>`,
+    `<li class="${ind?'yes':''}"><b>Independence check.</b> P(A) = ${fx(pA)}, P(A | B) = ${fx(pAB)}, P(A | Bᶜ) = ${fx(pABc)}. ${ind?'Equal, so A and B are independent.':close?'Very close but not equal, so not independent (though the association is weak).':'Not equal, so A and B are <b>not</b> independent: knowing B changes the chance of A.'}</li>`,
+    `<li><b>Watch out:</b> P(A | B) = ${fx(nB?nAB/nB:NaN)} but P(B | A) = ${fx(nA?nAB/nA:NaN)}. Same top, different bottom.</li>`].join(''):'<li>Pick at least one row and one column.</li>';
+  if(!D2.edit)$$('#tWrap td[data-i]').forEach(td=>td.className=tClass(+td.dataset.i,+td.dataset.j));
+}
+$('#tWrap').addEventListener('click',e=>{
+  if(D2.edit)return;const b=e.target.closest('button'),td=e.target.closest('td[data-i]');
+  if(b&&b.dataset.r!=null){const i=+b.dataset.r;D2.R.has(i)?D2.R.delete(i):D2.R.add(i)}
+  else if(b&&b.dataset.c!=null){const j=+b.dataset.c;D2.C.has(j)?D2.C.delete(j):D2.C.add(j)}
+  else if(td){D2.R=new Set([+td.dataset.i]);D2.C=new Set([+td.dataset.j])}else return;
+  tTable();tRender();
+});
+$('#tWrap').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.ci!=null){D2.cells[+t.dataset.ci][+t.dataset.cj]=Math.max(0,Math.round(+t.value||0));tTotals()}
+  else if(t.dataset.rl!=null)D2.rows[+t.dataset.rl]=t.value;else if(t.dataset.cl!=null)D2.cols[+t.dataset.cl]=t.value;
+  tRender()});
+$('#tQs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){D2.q=b.dataset.q;tRender()}});
+$('#tPre').addEventListener('change',e=>tLoad(e.target.value));
+$('#tEdit').addEventListener('change',e=>{D2.edit=e.target.checked;$('#tEditBtns').hidden=!D2.edit;tTable();tRender()});
+$('#tAR').addEventListener('click',()=>{if(D2.rows.length<8){D2.rows.push('Row '+(D2.rows.length+1));D2.cells.push(D2.cols.map(()=>10));tTable();tRender()}});
+$('#tDR').addEventListener('click',()=>{if(D2.rows.length>2){D2.rows.pop();D2.cells.pop();D2.R.delete(D2.rows.length);tTable();tRender()}});
+$('#tAC').addEventListener('click',()=>{if(D2.cols.length<6){D2.cols.push('Col '+(D2.cols.length+1));D2.cells.forEach(r=>r.push(10));tTable();tRender()}});
+$('#tDC').addEventListener('click',()=>{if(D2.cols.length>2){D2.cols.pop();D2.cells.forEach(r=>r.pop());D2.C.delete(D2.cols.length);tTable();tRender()}});
+tLoad('degrees');
+
+/* ---------- LAB 4: trees & Bayes ---------- */
+const BP={
+  baro:{p:.4,s:.9,f:.3,A:'Rain',Ac:'No rain',pos:'“rain”',neg:'“no rain”',test:'barometer says',unit:'days'},
+  med:{p:.01,s:.9,f:.09,A:'Has disease',Ac:'Healthy',pos:'positive',neg:'negative',test:'test is',unit:'people'},
+  spam:{p:.3,s:.95,f:.02,A:'Spam',Ac:'Not spam',pos:'flagged',neg:'not flagged',test:'filter:',unit:'emails'},
+  dog:{p:.002,s:.95,f:.05,A:'Carrying',Ac:'Not carrying',pos:'alerts',neg:'no alert',test:'dog',unit:'travellers'}};
+const Bz={...BP.baro,obs:'pos'};
+function bRender(){
+  const{p,s,f,A,Ac,pos,neg,obs,unit}=Bz,o=obs==='pos',ob=o?pos:neg;
+  const jA=p*(o?s:1-s),jC=(1-p)*(o?f:1-f),tot=jA+jC,post=tot?jA/tot:NaN;
+  $('#bpo').textContent=fx(p,3);$('#bso').textContent=fx(s,2);$('#bfo').textContent=fx(f,2);
+  $('#bpl').textContent=`P(${A}), the base rate`;$('#bsl').textContent=`P(${pos} | ${A})`;$('#bfl').textContent=`P(${pos} | ${Ac}), false alarms`;
+  const bb=$$('#bObs button');bb[0].textContent='Observed: '+pos;bb[1].textContent='Observed: '+neg;seg($('#bObs'),'o',obs);
+  $('#bQ').textContent=`P(${A} | ${ob})`;$('#bP').textContent=fx(post);
+  $('#bFx').innerHTML=`P(${esc(A)} and ${esc(ob)}) ÷ P(${esc(ob)})<br>= ${fx(jA)} ÷ (${fx(jA)} + ${fx(jC)})<br>= <b>${fx(jA)} ÷ ${fx(tot)} = ${fx(post)}</b>`;
+  const fwd=o?s:1-s;
+  $('#bW').innerHTML=`<b>Don’t flip the conditional.</b> P(${esc(ob)} | ${esc(A)}) = ${fx(fwd,3)}, but P(${esc(A)} | ${esc(ob)}) = ${fx(post,3)}. ${p<.05&&o?'When the base rate is tiny, most alarms are false alarms.':''}`;
+  const n=1000,nA=Math.round(n*p),nAp=Math.round(nA*s),nCp=Math.round((n-nA)*f),k={Ap:nAp,An:nA-nAp,Cp:nCp,Cn:n-nA-nCp};
+  $('#bUnit').textContent=unit;
+  const tA=o?k.Ap:k.An,tC=o?k.Cp:k.Cn;
+  $('#bNat').innerHTML=`Out of 1000 ${esc(unit)}: about <b>${nA}</b> are “${esc(A)}”, and <b>${nAp}</b> of them get ${esc(pos)}. Of the <b>${n-nA}</b> that are “${esc(Ac)}”, <b>${nCp}</b> get ${esc(pos)} anyway. So among the <b>${tA+tC}</b> with ${esc(ob)}, <b>${tA}</b> are “${esc(A)}”: ${tA} ÷ ${tA+tC} ≈ <b>${tA+tC?fx(tA/(tA+tC),3):'—'}</b>. <span class="cap">(Counts are rounded to whole ${esc(unit)}.)</span>`;
+  drawT();drawI(k);
+}
+function drawT(){
+  const sv=$('#svT'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+  const{p,s,f,A,Ac,pos,neg,obs}=Bz,ml=18,lw=Math.min(210,W*.45),lx=W-lw,mx=ml+(lx-ml)*.48,ry=H/2;
+  const ys=[.13,.37,.63,.87].map(t=>18+t*(H-36)),yA=(ys[0]+ys[1])/2,yC=(ys[2]+ys[3])/2;
+  const L=[{y:ys[0],from:yA,pr:s,lab:pos,br:A,j:p*s,m:obs==='pos',pa:p},{y:ys[1],from:yA,pr:1-s,lab:neg,br:A,j:p*(1-s),m:obs==='neg',pa:p},{y:ys[2],from:yC,pr:f,lab:pos,br:Ac,j:(1-p)*f,m:obs==='pos',pa:1-p},{y:ys[3],from:yC,pr:1-f,lab:neg,br:Ac,j:(1-p)*(1-f),m:obs==='neg',pa:1-p}];
+  const ln=(x1,y1,x2,y2,c,w,op=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+  const bl=(x,y,t,c)=>T(x,y,t,`text-anchor="middle" class="b" style="fill:${c}"`);
+  let o='';
+  const mA=L.some(l=>l.m&&l.br===A),mC=L.some(l=>l.m&&l.br===Ac);
+  o+=ln(ml,ry,mx,yA,'var(--a)',mA?5:2.5)+ln(ml,ry,mx,yC,'var(--b)',mC?5:2.5);
+  o+=bl((ml+mx)/2,(ry+yA)/2-10,fx(p,3),'var(--a)')+bl((ml+mx)/2,(ry+yC)/2+20,fx(1-p,3),'var(--b)');
+  L.forEach(l=>{const c=l.br===A?'var(--a)':'var(--b)';o+=ln(mx,l.from,lx-8,l.y,l.m?'var(--hi)':c,l.m?6:2,l.m?1:.55);o+=bl((mx+lx)/2,(l.from+l.y)/2+(l.y<l.from?-8:16),fx(l.pr,2),l.m?'var(--ink)':'var(--mute)')});
+  o+=`<circle cx="${ml}" cy="${ry}" r="6" fill="var(--ink)"/><circle cx="${mx}" cy="${yA}" r="6" fill="var(--a)"/><circle cx="${mx}" cy="${yC}" r="6" fill="var(--b)"/>`;
+  o+=T(mx,yA-14,A,'text-anchor="middle" class="b" style="fill:var(--a)"')+T(mx,yC+24,Ac,'text-anchor="middle" class="b" style="fill:var(--b)"');
+  L.forEach(l=>{o+=`<circle cx="${lx-8}" cy="${l.y}" r="5" fill="${l.m?'var(--hi)':'var(--mute)'}"/>`;
+    o+=T(lx,l.y-3,`${l.br} & ${l.lab}`,`class="${l.m?'b':'m'}"`)+T(lx,l.y+14,`${fx(l.pa,3)} × ${fx(l.pr,2)} = ${fx(l.j,4)}`,`class="${l.m?'b':'m'}"`)});
+  sv.innerHTML=o;
+}
+function drawI(k){
+  const sv=$('#svI'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+  const cols=W<520?25:50,rows=1000/cols,c=Math.min((W-16)/cols,(H-16)/rows),x0=(W-c*cols)/2,y0=(H-c*rows)/2,o2=Bz.obs==='pos';
+  k=k||(()=>{const n=1000,nA=Math.round(n*Bz.p),nAp=Math.round(nA*Bz.s),nCp=Math.round((n-nA)*Bz.f);return{Ap:nAp,An:nA-nAp,Cp:nCp,Cn:n-nA-nCp}})();
+  const order=o2?[['Ap','var(--a)',1],['Cp','var(--b)',1],['An','var(--a)',.22],['Cn','var(--b)',.22]]:[['An','var(--a)',1],['Cn','var(--b)',1],['Ap','var(--a)',.22],['Cp','var(--b)',.22]];
+  let o='',i=0;
+  order.forEach(([key,col,op])=>{for(let t=0;t<k[key];t++,i++){const x=x0+(i%cols)*c,y=y0+Math.floor(i/cols)*c;o+=`<rect x="${x+.6}" y="${y+.6}" width="${c-1.2}" height="${c-1.2}" rx="${c*.2}" fill="${col}" opacity="${op}"/>`}});
+  sv.innerHTML=o;
+  const{A,Ac,pos,neg}=Bz,ob=o2?pos:neg,nb=o2?neg:pos;
+  $('#bLeg').innerHTML=order.map(([key,col,op])=>`<span><i style="background:${col};opacity:${op}"></i>${esc(key[0]==='A'?A:Ac)} & ${esc(key[1]==='p'?pos:neg)}: <b>${k[key]}</b></span>`).join('');
+}
+draws.tree=()=>bRender();
+const roT=new ResizeObserver(()=>bRender());roT.observe($('#svT'));roT.observe($('#svI'));
+function bSet(){$('#bp').value=Bz.p;$('#bs').value=Bz.s;$('#bf').value=Bz.f;bRender()}
+$('#bPre').addEventListener('change',e=>{Object.assign(Bz,BP[e.target.value],{obs:'pos'});bSet()});
+$('#bObs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){Bz.obs=b.dataset.o;bRender()}});
+['p','s','f'].forEach(k=>$('#b'+k).addEventListener('input',e=>{Bz[k]=+e.target.value;bRender()}));
+
+/* ---------- start ---------- */
+flip(10);
+vClamp();vRender();
+bSet();
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
